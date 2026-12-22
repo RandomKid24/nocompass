@@ -1,6 +1,7 @@
 # No Compass in Dialogue (SKSE)
 
-Hides the compass while you are in dialogue. Does not edit or ship `hudmenu.swf`.
+Hides the compass, and the quest list from Compass Navigation Overhaul, while you are in dialogue. Both come back
+afterwards. Does not edit or ship `hudmenu.swf`.
 
 ## Supported game versions
 
@@ -23,12 +24,13 @@ Not supported: Skyrim LE (2011, 32-bit) and SE 1.4.2 or older.
 **Install:** install the zip with a mod manager. Remove any mod that hides the compass by replacing `hudmenu.swf`.
 
 **How it works:** the HUD shows an element in dialogue only if it has a `DialogueMode` property. The plugin deletes
-that property from the compass in memory, so the game's own HUD code hides and restores it.
+that property from the compass and the quest list in memory, so the game's own HUD code hides and restores them.
 
 - The shout meter is in the same container as the compass, so it is hidden in dialogue too.
+- Compass Navigation Overhaul is optional. Without it, only the compass is hidden.
 - HUDs that move the compass out of `HUDMovieBaseInstance.CompassShoutMeterHolder` are left alone.
 
 **Log:** `Documents/My Games/<your Skyrim folder>/SKSE/NoCompassInDialogue.log`. After the first dialogue it should say
-`Compass DialogueMode removed: true`.
+`DialogueMode removed: true` for the compass, and for the quest list if you use Compass Navigation Overhaul.
 
 **License:** GPL-3.0, see `LICENSE`. Built with [CommonLibSSE-NG](https://github.com/alandtse/CommonLibSSE-NG).
