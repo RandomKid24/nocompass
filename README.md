@@ -30,3 +30,5 @@ that property from the compass in memory, so the game's own HUD code hides and r
 
 **Log:** `Documents/My Games/<your Skyrim folder>/SKSE/NoCompassInDialogue.log`. After the first dialogue it should say
 `Compass DialogueMode removed: true`.
+
+**License:** GPL-3.0, see `LICENSE`. Built with [CommonLibSSE-NG](https://github.com/alandtse/CommonLibSSE-NG).
