@@ -1,0 +1,6 @@
+build/
+.xmake/
+.xmake-cache/
+.vs/
+*.zip
+.DS_Store

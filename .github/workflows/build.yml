@@ -1,0 +1,44 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: xmake-io/github-action-setup-xmake@v1
+        with:
+          xmake-version: latest
+          actions-cache-folder: .xmake-cache
+          actions-cache-key: ci
+          package-cache: true
+          build-cache: true
+
+      - name: Build DLL
+        run: |
+          xmake f -m releasedbg -y
+          xmake -y -v
+
+      - name: Stage mod folder
+        shell: pwsh
+        run: |
+          $dll = Get-ChildItem -Recurse -Filter NoCompassInDialogue.dll build | Select-Object -First 1
+          if (-not $dll) { throw "NoCompassInDialogue.dll not found" }
+          New-Item -ItemType Directory -Force pkg/SKSE/Plugins | Out-Null
+          Copy-Item $dll.FullName pkg/SKSE/Plugins/
+
+      # The artifact zip itself is mod-manager ready (SKSE/Plugins at its root).
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NoCompassInDialogue
+          path: pkg
