@@ -2,7 +2,21 @@
 
 Hides the compass while you are in dialogue. Does not edit or ship `hudmenu.swf`.
 
-One DLL for Skyrim SE 1.5.97, AE 1.6.x and VR. Skyrim LE (2011, 32-bit) is not supported.
+## Supported game versions
+
+One DLL for all of these:
+
+| Edition | Versions |
+|---|---|
+| Special Edition (SE) | 1.5.3, 1.5.16, 1.5.23, 1.5.39, 1.5.50, 1.5.53, 1.5.62, 1.5.73, 1.5.80, 1.5.97 |
+| Anniversary Edition (AE), Steam | 1.6.317, 1.6.318, 1.6.323, 1.6.342, 1.6.353, 1.6.629, 1.6.640, 1.6.1130, 1.6.1170, 1.7.99, 1.7.104 |
+| AE, GOG | 1.6.659, 1.6.1170, 1.6.1179 |
+| AE, Epic | 1.6.678 |
+| VR | 1.4.15 |
+
+These are the versions CommonLibSSE-NG supports. SKSE and Address Library must also exist for your exact version.
+
+Not supported: Skyrim LE (2011, 32-bit) and SE 1.4.2 or older.
 
 **Requirements:** SKSE for your game version, and Address Library for SKSE Plugins (VR: the VR version).
 
