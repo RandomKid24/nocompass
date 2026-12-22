@@ -1,28 +1,42 @@
 name: build
 
+# Push a v* tag to build and publish a release. Manual runs (gh workflow run build) only build.
+# Tags can read caches saved on main but not each other's, so after changing dependencies run it once on main.
 on:
   push:
-    branches: [main]
+    tags: ['v*']
   workflow_dispatch:
 
+# A newer build of the same ref cancels the older one.
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
     runs-on: windows-latest
     steps:
+      # Not recursive: the prebuilt CommonLib ships the openvr headers.
       - uses: actions/checkout@v4
         with:
-          submodules: recursive
+          submodules: true
 
       - uses: xmake-io/github-action-setup-xmake@v1
         with:
           xmake-version: latest
           actions-cache-folder: .xmake-cache
           actions-cache-key: ci
-          package-cache: true
-          build-cache: true
+
+      # xmake packages + package repo index, and the prebuilt CommonLib download.
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/AppData/Local/.xmake
+            lib/commonlibsse-ng/build/.prebuilt
+          key: deps-${{ hashFiles('xmake.lua', 'lib/commonlibsse-ng/xmake.lua') }}
 
       - name: Build DLL
         run: |
@@ -37,8 +51,18 @@ jobs:
           New-Item -ItemType Directory -Force pkg/SKSE/Plugins | Out-Null
           Copy-Item $dll.FullName pkg/SKSE/Plugins/
 
-      # The artifact zip itself is mod-manager ready (SKSE/Plugins at its root).
       - uses: actions/upload-artifact@v4
         with:
           name: NoCompassInDialogue
           path: pkg
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $zip = "NoCompassInDialogue-$($env:GITHUB_REF_NAME.TrimStart('v')).zip"
+          Compress-Archive -Path pkg/* -DestinationPath $zip
+          gh release create $env:GITHUB_REF_NAME $zip --title "No Compass in Dialogue $env:GITHUB_REF_NAME" --notes-file README.md
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
